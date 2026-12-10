@@ -1,5 +1,11 @@
 # Validation
 
+## v0.5.0 sweep preview on Windows
+
+SolidCraft 0.58.0 generated native solids for a 50° bend, a 65° axial twist, 220° and 360° coils, and a picked line–arc sketch chain. The desktop command interface and native MCP use the same plugin entries. The closed samples each had three solid rails and the interference checks found no overlaps between the rails.
+
+The 220° coil sample developed into three printable rails measuring approximately 167.51, 128.62 and 173.48 mm. All three meshes reimported as closed bodies from the exported 3MF. Bambu Studio sliced the plate without warnings using an A1 with a 0.4 mm nozzle, the 0.20 mm Standard process and a TPU filament profile. Repeatable closure, stiffness and slider travel on curved or twisted paths require physical tests.
+
 ## v0.4.2 print chamfers on Windows
 
 SolidCraft tested the rail chamfer at 0, 0.01, 0.30 and 0.50 mm, and the slider at 0.01, 0.30 and 0.50 mm. The direct MCP tests check that a tooth tip clears a probe at first-layer height and contacts it above the bevel, that the flexible bridge still reaches the first layer, and that the guides and rotary lock still fit in CAD. The default print samples had no timeline warnings and reimported as three closed rail meshes and two closed slider meshes.

@@ -12,14 +12,24 @@
 4. **Print chamfer** で印刷向けの面取りを調整します。既定値は0.30 mm、設定範囲は0〜0.50 mm（0.01 mm刻み）です。0 mmで面取りを省略します。レールは歯のベッド側、スライダーはフランジ底面と収束部の入口に適用します。
 5. 各デザインを `.sc` で保存し、印刷する場合は3MFに書き出します。
 
-平置きではレールの連結帯が1層目からベッドに載ります。スライダーは収束部のロック溝を下面に開き、分離部のロックピンに傾斜を付けました。直線レールは8 mmピッチです。作者版との互換性と印刷後の嵌合は未確認です。 [A1でのスライス比較](docs/validation.md#v041-print-oriented-geometry-on-windows) · [カーブやねじれのロードマップ](docs/roadmap.md)
+平置きではレールの連結帯が1層目からベッドに載ります。スライダーは収束部のロック溝を下面に開き、分離部のロックピンに傾斜を付けました。直線レールは8 mmピッチです。作者版との互換性と印刷後の嵌合は未確認です。 [A1でのスライス比較](docs/validation.md#v041-print-oriented-geometry-on-windows)
+
+## 経路に沿って生成する（v0.5.0試作）
+
+`scripts/build.ps1` で生成した `dist/y-zipper-direct-0.5.0.zip` では、［プラグイン → Y-Zipper Direct for SolidCraft → **Generate Y-Zipper sweep**］が使えます。
+
+1. **Centerline** で `bend`（円弧）、`coil`（らせん）、`line`（直線）、`sketch` を選びます。`sketch` では、1つの平面スケッチにある接線でつながった直線・円弧を進む順に選びます。
+2. **Cross-section twist** で中心線まわりのねじれ角を指定します。直線にねじれを与えると、中心線に沿って三角断面が回転します。
+3. **Layout** の `closed` で閉じた状態を生成します。同じ設定で `flat` を選ぶと、各レールの長さを個別に計算して平置きします。**Validate Y-Zipper sweep** では歯の組数と平置き長さを生成前に確認できます。
+
+曲線部の歯間隔は干渉を避けるために調整します。平置きのレール長は歯の配置点間の距離から求める近似です。スケッチを編集したら再生成します。曲線部のスライダー走行と実際に印刷したレールの剛性は確認待ちです。 [論文の運動プリミティブ](https://hcie.csail.mit.edu/research/y-zipper/y-zipper.html) · [ロードマップ](docs/roadmap.md)
 
 ## ビルドと試し刷り用データ
 
-Rust 1.94.1（`wasm32-unknown-unknown`）、wasm-tools 1.264.0、PowerShell 7、Node.js、SolidCraft CLI 0.58.0で `pwsh -File scripts/build.ps1` を実行します。`dist/y-zipper-direct-0.4.2.zip` ができます。次のコマンドで、8歯のレールとスライダーの `.sc` と3MFを `dist/direct-a1-v0.4.2` に出力できます。
+Rust 1.94.1（`wasm32-unknown-unknown`）、wasm-tools 1.264.0、PowerShell 7、Node.js、SolidCraft CLI 0.58.0で `pwsh -File scripts/build.ps1` を実行します。次のコマンドで、直線レール・スライダーと経路生成のサンプルを `dist/sweep-preview` に出力できます。
 
 ```powershell
-node scripts/verify-mcp.mjs dist/y-zipper-direct-0.4.2.zip --direct dist/direct-a1-v0.4.2
+node scripts/verify-mcp.mjs dist/y-zipper-direct-0.5.0.zip --direct dist/sweep-preview
 ```
 
 ## 作者版3MFから生成する

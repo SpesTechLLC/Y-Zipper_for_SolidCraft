@@ -1,10 +1,14 @@
 # Roadmap
 
-## TODO · Curved and twisted Y-Zippers
+## Sweep preview
 
-- Add the paper's **bend**, **coil** and **screw** primitives alongside the straight rod. Expose bend radius and angle, coil radius and turns, and screw pitch and twist. Accept joined SolidCraft sketch curves and edges for custom paths.
-- Use arc-length stations and a continuously transported cross-section frame. Apply explicit twist around the path tangent and place each tooth's three seats in the same local frame. Check phase at segment transitions, inner-side spacing in tight bends, and collisions between teeth and the slider.
-- Generate the three printable flat rails from the curved or twisted closed geometry. Preserve the tooth sequence and bridge lengths during unfolding. Verify minimum bend radius and twist rate, and add staggered splits for rails that exceed the print bed.
+v0.5.0 places complete tooth triplets along a straight axis, circular arc, helix or tangent planar sketch chain. The generator transports the cross-section along the centerline, applies the requested twist, and develops three flat rails from the resulting station positions.
+
+## TODO · Sweep geometry and fabrication
+
+- Accept splines, 3D sketch curves and body edges as centerlines. Track sketch edits so an existing result can be regenerated from the same path.
+- Adapt individual tooth profiles in tight bends and compare their engagement with the Grasshopper solver. Verify the minimum bend radius, twist rate and slider travel with physical prints.
+- Compare the current chord-length development with recursive unfolding, and add staggered splits for rails that exceed the print bed.
 
 ## Further validation
 

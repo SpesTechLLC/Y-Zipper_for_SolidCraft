@@ -2,6 +2,7 @@
 
 pub mod fittings;
 pub mod straight;
+pub mod sweep;
 
 use serde::{Deserialize, Serialize};
 

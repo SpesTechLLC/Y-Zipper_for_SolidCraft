@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.5.0 · Centerline sweep preview
+
+- Added curved and helical centerlines, axial twist and picked planar line–arc chains.
+- Generates native closed assembly models and three flat rails developed from the same tooth stations.
+- Verified a developed coil plate with the A1 slicer, and recorded the remaining spline, unfolding and slider checks in the roadmap.
+
 ## v0.4.2 · Adjustable print chamfers
 
 - Added a 0–0.50 mm print chamfer to the underside of each tooth and the slider's flange edges and converger inlet. The default is 0.30 mm.

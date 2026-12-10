@@ -81,7 +81,7 @@ async function install() {
   const { tools } = await rpc("tools/list");
   if (direct) {
     const entries = tools.filter(({ name }) => name.startsWith("y-zipper-direct."));
-    assert.equal(entries.length, 3);
+    assert.equal(entries.length, 5);
     assert.equal(entries.find(({ name }) => name.endsWith(".validate-straight")).plugin.effect, "read");
     assert.equal(entries.find(({ name }) => name.endsWith(".generate-straight")).inputSchema.properties.bridge_thickness_mm.unit, "mm");
     return approval;
@@ -465,10 +465,66 @@ async function verifyDirectPassage(modules) {
   assert.equal(check.count, 0, JSON.stringify(check));
 }
 
+async function verifySweep() {
+  const run = (entry, params, fail) => tool(`y-zipper-direct.${entry}`, params, fail);
+  for (const [sample, shape] of [
+    ["sweep-bend", { path_kind: "bend", radius_mm: 62, sweep_deg: 50 }],
+    ["sweep-twist", { path_kind: "line", length_mm: 64, twist_deg: 65 }],
+    ["sweep-coil", { path_kind: "coil", radius_mm: 40, sweep_deg: 220, rise_per_turn_mm: 54 }],
+  ]) {
+    await command("file.new");
+    const config = { ...shape, print_chamfer_mm: 0 };
+    const checked = await run("validate-sweep", config);
+    assert(checked.valid && checked.plan.stations >= 3, JSON.stringify(checked));
+    const model = await run("generate-sweep", config);
+    assert.equal(model.measurement.body_count, 3);
+    assert(model.measurement.bodies.every(({ closed }) => closed));
+    await assertClear(model.bodies, model.bodies, 3);
+    if (shape.path_kind !== "line") {
+      const developed = model.plan.flat_rail_lengths_mm;
+      assert(Math.max(...developed) - Math.min(...developed) > 1);
+    }
+    if (samples) await command("file.save", { path: join(samples, sample + ".sc") });
+  }
+
+  await command("file.new");
+  const flat = { path_kind: "coil", radius_mm: 40, sweep_deg: 220, rise_per_turn_mm: 54, layout: "flat" };
+  await run("validate-sweep", flat);
+  const model = await run("generate-sweep", flat);
+  for (const [i, body] of model.measurement.bodies.entries()) {
+    assert(Math.abs(body.bbox.max[0] - body.bbox.min[0] - model.plan.flat_rail_lengths_mm[i]) < 0.02);
+  }
+  await directRoundTrip("sweep-coil-flat", 3);
+
+  await command("file.new");
+  const { sketch } = await command("sketch.create", { plane: "XY", name: "Tangential test centerline" });
+  await command("sketch.line", { points: [[0, 0], [20, 0]], infer: false });
+  const arcPoint = (angle) => [20 + 80 * Math.sin(angle), 80 * (1 - Math.cos(angle))];
+  await command("sketch.arc.three_point", { start: [20, 0], through: arcPoint(0.35), end: arcPoint(0.7), connect: false });
+  const { curves } = await command("sketch.inspect", { sketch });
+  assert.deepEqual(curves.map(({ type }) => type), ["line", "arc"]);
+  const entities = curves.flatMap(({ start, end, center }) => [start, end, center].filter(Boolean));
+  await command("sketch.constraint.fix", { entities, fixed: true });
+  await command("sketch.finish");
+  const path_curves = curves.map(({ id }) => ({
+    type: "external_sketch_curve", sketch, id,
+  }));
+  const settings = { path_kind: "sketch", path_curves, print_chamfer_mm: 0 };
+  const checked = await run("validate-sweep", settings);
+  assert(Math.abs(checked.plan.path_length_mm - 76) < 0.02, JSON.stringify(checked.plan));
+  const selected = await run("generate-sweep", settings);
+  const centers = selected.plan.station_centers_mm;
+  assert(centers[0][0] < 4 && centers.at(-1)[1] > 15);
+  await assertClear(selected.bodies, selected.bodies, 3);
+  if (samples) await command("file.save", { path: join(samples, "sweep-sketch.sc") });
+  console.log("Sweep MCP passed: bend, twist, coil, developed coil 3MF and joined sketch curves.");
+}
+
 try {
   const approval = await install();
   if (direct) {
     await verifyDirect();
+    await verifySweep();
   } else {
     await lifecycle(approval);
     await additionalRollback();

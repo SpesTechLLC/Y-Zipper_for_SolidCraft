@@ -37,7 +37,7 @@ pub(super) fn validate(params: Value) -> Result<Value, PluginError> {
     }))
 }
 
-fn geometry_input(error: Invalid) -> PluginError {
+pub(super) fn geometry_input(error: Invalid) -> PluginError {
     invalid(error.field, error.reason)
 }
 
@@ -53,38 +53,7 @@ pub(super) fn rails(params: Value) -> Result<Value, PluginError> {
         Layout::Closed => 0.0,
     };
 
-    tooth_blank(&tooth, [x, y, 0.0])?;
-    let corners = [
-        [x + RISE, y - HALF_WIDTH, WALL / 2.0],
-        [x + RISE + TOOTH_AXIAL, y - HALF_WIDTH, WALL / 2.0],
-        [x, y + HALF_WIDTH, WALL / 2.0],
-        [x + TOOTH_AXIAL, y + HALF_WIDTH, WALL / 2.0],
-    ];
-    feature(
-        "solid.fillet",
-        json!({
-            "body": tooth, "name": format!("{tooth} rounded tips"), "edges": corners,
-            "radius": 0.72, "tangent_chain": false
-        }),
-    )?;
-    // The rounded outline is tangent through the wave and the four tip fillets.
-    // Cutting the bed edge here keeps the later guide cuts and bridge intact.
-    let tip = [x + TOOTH_AXIAL / 2.0, y + HALF_WIDTH, 0.0];
-    chamfer(&tooth, "bed relief", [tip], rail.print_chamfer_mm, true)?;
-    for (op, suffix, across, radius) in [
-        ("join", "ball node", SEAT, BALL_RADIUS),
-        ("cut", "ball socket", -SEAT, SOCKET_RADIUS),
-    ] {
-        feature(
-            "solid.sphere",
-            json!({
-                "name": format!("{tooth} {suffix}"), "operation": op, "targets": [tooth],
-                "center": [x + BALL_X, y + across, WALL / 2.0], "radius": radius
-            }),
-        )?;
-    }
-    bed_guides(&tooth, x, y)?;
-
+    build_tooth(&tooth, x, y, rail.print_chamfer_mm)?;
     let tooth_pattern = format!("{label} tooth {{i}}");
     feature(
         "solid.pattern.rectangular",
@@ -102,10 +71,7 @@ pub(super) fn rails(params: Value) -> Result<Value, PluginError> {
     )?;
     let mut tools = vec![tooth];
     tools.extend((1..rail.teeth_per_rail).map(|index| format!("{label} tooth {index}")));
-    feature(
-        "solid.combine",
-        json!({"target": body, "tools": tools, "operation": "join", "name": format!("{body} tooth and bridge union")}),
-    )?;
+    join_teeth(&body, tools)?;
 
     let mut pattern = json!({
         "bodies": [body], "body_name_template": format!("{label} {{i}}"),
@@ -134,6 +100,47 @@ pub(super) fn rails(params: Value) -> Result<Value, PluginError> {
         "print_chamfer_mm": rail.print_chamfer_mm,
         "measurement": measurement
     }))
+}
+
+pub(super) fn build_tooth(tooth: &str, x: f64, y: f64, distance: f64) -> Result<(), PluginError> {
+    tooth_blank(tooth, [x, y, 0.0])?;
+    let corners = [
+        [x + RISE, y - HALF_WIDTH, WALL / 2.0],
+        [x + RISE + TOOTH_AXIAL, y - HALF_WIDTH, WALL / 2.0],
+        [x, y + HALF_WIDTH, WALL / 2.0],
+        [x + TOOTH_AXIAL, y + HALF_WIDTH, WALL / 2.0],
+    ];
+    feature(
+        "solid.fillet",
+        json!({
+            "body": tooth, "name": format!("{tooth} rounded tips"), "edges": corners,
+            "radius": 0.72, "tangent_chain": false
+        }),
+    )?;
+    // The rounded outline is tangent through the wave and the four tip fillets.
+    // Cutting the bed edge here keeps the later guide cuts and bridge intact.
+    let tip = [x + TOOTH_AXIAL / 2.0, y + HALF_WIDTH, 0.0];
+    chamfer(tooth, "bed relief", [tip], distance, true)?;
+    for (op, suffix, across, radius) in [
+        ("join", "ball node", SEAT, BALL_RADIUS),
+        ("cut", "ball socket", -SEAT, SOCKET_RADIUS),
+    ] {
+        feature(
+            "solid.sphere",
+            json!({
+                "name": format!("{tooth} {suffix}"), "operation": op, "targets": [tooth],
+                "center": [x + BALL_X, y + across, WALL / 2.0], "radius": radius
+            }),
+        )?;
+    }
+    bed_guides(tooth, x, y)
+}
+
+pub(super) fn join_teeth(body: &str, tools: Vec<String>) -> Result<(), PluginError> {
+    feature(
+        "solid.combine",
+        json!({"target": body, "tools": tools, "operation": "join", "name": format!("{body} tooth and bridge union")}),
+    )
 }
 
 // Roofs slope inward over the two shallow guides. The solid centre between
@@ -506,7 +513,7 @@ fn prism(
     feature("solid.extrude", args)
 }
 
-fn box_feature(
+pub(super) fn box_feature(
     name: &str,
     corner: [f64; 3],
     [length, width, height]: [f64; 3],
@@ -526,7 +533,7 @@ fn set_target(args: &mut Value, body: &str, operation: &str) {
     }
 }
 
-fn feature(command: &str, args: Value) -> Result<(), PluginError> {
+pub(super) fn feature(command: &str, args: Value) -> Result<(), PluginError> {
     required_id(&host(command, args)?, "feature")?;
     Ok(())
 }
@@ -551,7 +558,7 @@ fn chamfer(
     )
 }
 
-fn next_location(prefix: &str) -> Result<(String, f64), PluginError> {
+pub(super) fn next_location(prefix: &str) -> Result<(String, f64), PluginError> {
     let measurement = host("inspect.measure", json!({}))?;
     let bodies = measurement["bodies"]
         .as_array()
@@ -581,7 +588,7 @@ fn next_location(prefix: &str) -> Result<(String, f64), PluginError> {
     Err(invalid("geometry", "Could not allocate a body name."))
 }
 
-fn checked_bodies(bodies: &[String]) -> Result<Value, PluginError> {
+pub(super) fn checked_bodies(bodies: &[String]) -> Result<Value, PluginError> {
     let measured = host("inspect.measure", json!({"bodies": bodies}))?;
     if measured["body_count"].as_u64() != Some(bodies.len() as u64)
         || measured["bodies"].as_array().is_none_or(|parts| {

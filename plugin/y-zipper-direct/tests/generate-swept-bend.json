@@ -1,0 +1,13 @@
+{
+  "entry": "generate-sweep",
+  "params": {
+    "path_kind": "bend",
+    "radius_mm": 60,
+    "sweep_deg": 55,
+    "print_chamfer_mm": 0
+  },
+  "expect": {
+    "reply": {"result": {"plan": {"path_kind": "bend", "layout": "closed"}}},
+    "model": {"body_count": 3}
+  }
+}

@@ -1,8 +1,8 @@
 {
   "id": "y-zipper-direct",
   "name": "Y-Zipper Direct for SolidCraft",
-  "version": "0.4.2",
-  "description": "Generate straight Y-Zipper rails and a two-part locking slider as native SolidCraft solids.",
+  "version": "0.5.0",
+  "description": "Generate straight and swept Y-Zipper rails and a two-part locking slider as native SolidCraft solids.",
   "capabilities": [
     "commands@0.2",
     "design@0.1",
@@ -20,6 +20,8 @@
     "commands": [
       "inspect.measure",
       "document.inspect",
+      "inspect.interference",
+      "sketch.inspect",
       "sketch.create",
       "sketch.line",
       "sketch.spline.control_point",
@@ -32,6 +34,7 @@
       "solid.sphere",
       "solid.pattern.rectangular",
       "solid.pattern.circular",
+      "solid.move",
       "solid.combine",
       "solid.loft",
       "solid.cylinder",
@@ -126,6 +129,297 @@
               "default": "flat",
               "title": "Layout",
               "description": "Flat puts all three rails on the print bed. Closed shows the assembled rod."
+            }
+          },
+          "additionalProperties": false,
+          "x-solidcraft-field-order": "declared"
+        }
+      },
+      {
+        "name": "validate-sweep",
+        "effect": "read",
+        "input_schema": {
+          "type": "object",
+          "title": "Validate Y-Zipper sweep",
+          "description": "Check the centerline, tooth stations and flat rail lengths.",
+          "properties": {
+            "path_kind": {
+              "type": "string",
+              "title": "Centerline",
+              "enum": [
+                "line",
+                "bend",
+                "coil",
+                "sketch"
+              ],
+              "default": "bend"
+            },
+            "path_curves": {
+              "type": "array",
+              "title": "Ordered sketch curves",
+              "minItems": 1,
+              "maxItems": 32,
+              "x-solidcraft-selection": {
+                "version": 1,
+                "accept": [
+                  "sketch_curve"
+                ]
+              },
+              "x-solidcraft-visible-when": {
+                "field": "path_kind",
+                "in": [
+                  "sketch"
+                ]
+              }
+            },
+            "length_mm": {
+              "type": "number",
+              "unit": "mm",
+              "title": "Centerline length",
+              "minimum": 26,
+              "maximum": 560,
+              "default": 96,
+              "x-solidcraft-visible-when": {
+                "field": "path_kind",
+                "in": [
+                  "line"
+                ]
+              }
+            },
+            "radius_mm": {
+              "type": "number",
+              "unit": "mm",
+              "title": "Centerline radius",
+              "minimum": 28,
+              "maximum": 300,
+              "default": 65,
+              "x-solidcraft-visible-when": {
+                "field": "path_kind",
+                "in": [
+                  "bend",
+                  "coil"
+                ]
+              }
+            },
+            "sweep_deg": {
+              "type": "number",
+              "unit": "deg",
+              "title": "Sweep angle",
+              "minimum": -540,
+              "maximum": 540,
+              "default": 75,
+              "x-solidcraft-visible-when": {
+                "field": "path_kind",
+                "in": [
+                  "bend",
+                  "coil"
+                ]
+              }
+            },
+            "rise_per_turn_mm": {
+              "type": "number",
+              "unit": "mm",
+              "title": "Coil rise per turn",
+              "minimum": -250,
+              "maximum": 250,
+              "default": 45,
+              "x-solidcraft-visible-when": {
+                "field": "path_kind",
+                "in": [
+                  "coil"
+                ]
+              }
+            },
+            "twist_deg": {
+              "type": "number",
+              "unit": "deg",
+              "title": "Cross-section twist",
+              "minimum": -720,
+              "maximum": 720,
+              "default": 0
+            },
+            "layout": {
+              "type": "string",
+              "title": "Layout",
+              "enum": [
+                "closed",
+                "flat"
+              ],
+              "default": "closed"
+            },
+            "bed_length_mm": {
+              "type": "number",
+              "unit": "mm",
+              "title": "Bed length in X",
+              "minimum": 80,
+              "maximum": 600,
+              "default": 256,
+              "x-solidcraft-visible-when": {
+                "field": "layout",
+                "eq": "flat"
+              }
+            },
+            "bridge_thickness_mm": {
+              "type": "number",
+              "unit": "mm",
+              "title": "Flexible bridge thickness",
+              "minimum": 0.4,
+              "maximum": 2,
+              "default": 0.8
+            },
+            "print_chamfer_mm": {
+              "type": "number",
+              "unit": "mm",
+              "title": "Print chamfer",
+              "minimum": 0,
+              "maximum": 0.5,
+              "default": 0.3
+            }
+          },
+          "additionalProperties": false,
+          "x-solidcraft-field-order": "declared"
+        }
+      },
+      {
+        "name": "generate-sweep",
+        "effect": "edit",
+        "job": true,
+        "input_schema": {
+          "type": "object",
+          "title": "Generate Y-Zipper sweep",
+          "description": "Fit the three rails to a centerline or develop them onto a flat print bed.",
+          "properties": {
+            "path_kind": {
+              "type": "string",
+              "title": "Centerline",
+              "enum": [
+                "line",
+                "bend",
+                "coil",
+                "sketch"
+              ],
+              "default": "bend"
+            },
+            "path_curves": {
+              "type": "array",
+              "title": "Ordered sketch curves",
+              "minItems": 1,
+              "maxItems": 32,
+              "x-solidcraft-selection": {
+                "version": 1,
+                "accept": [
+                  "sketch_curve"
+                ]
+              },
+              "x-solidcraft-visible-when": {
+                "field": "path_kind",
+                "in": [
+                  "sketch"
+                ]
+              }
+            },
+            "length_mm": {
+              "type": "number",
+              "unit": "mm",
+              "title": "Centerline length",
+              "minimum": 26,
+              "maximum": 560,
+              "default": 96,
+              "x-solidcraft-visible-when": {
+                "field": "path_kind",
+                "in": [
+                  "line"
+                ]
+              }
+            },
+            "radius_mm": {
+              "type": "number",
+              "unit": "mm",
+              "title": "Centerline radius",
+              "minimum": 28,
+              "maximum": 300,
+              "default": 65,
+              "x-solidcraft-visible-when": {
+                "field": "path_kind",
+                "in": [
+                  "bend",
+                  "coil"
+                ]
+              }
+            },
+            "sweep_deg": {
+              "type": "number",
+              "unit": "deg",
+              "title": "Sweep angle",
+              "minimum": -540,
+              "maximum": 540,
+              "default": 75,
+              "x-solidcraft-visible-when": {
+                "field": "path_kind",
+                "in": [
+                  "bend",
+                  "coil"
+                ]
+              }
+            },
+            "rise_per_turn_mm": {
+              "type": "number",
+              "unit": "mm",
+              "title": "Coil rise per turn",
+              "minimum": -250,
+              "maximum": 250,
+              "default": 45,
+              "x-solidcraft-visible-when": {
+                "field": "path_kind",
+                "in": [
+                  "coil"
+                ]
+              }
+            },
+            "twist_deg": {
+              "type": "number",
+              "unit": "deg",
+              "title": "Cross-section twist",
+              "minimum": -720,
+              "maximum": 720,
+              "default": 0
+            },
+            "layout": {
+              "type": "string",
+              "title": "Layout",
+              "enum": [
+                "closed",
+                "flat"
+              ],
+              "default": "closed"
+            },
+            "bed_length_mm": {
+              "type": "number",
+              "unit": "mm",
+              "title": "Bed length in X",
+              "minimum": 80,
+              "maximum": 600,
+              "default": 256,
+              "x-solidcraft-visible-when": {
+                "field": "layout",
+                "eq": "flat"
+              }
+            },
+            "bridge_thickness_mm": {
+              "type": "number",
+              "unit": "mm",
+              "title": "Flexible bridge thickness",
+              "minimum": 0.4,
+              "maximum": 2,
+              "default": 0.8
+            },
+            "print_chamfer_mm": {
+              "type": "number",
+              "unit": "mm",
+              "title": "Print chamfer",
+              "minimum": 0,
+              "maximum": 0.5,
+              "default": 0.3
             }
           },
           "additionalProperties": false,

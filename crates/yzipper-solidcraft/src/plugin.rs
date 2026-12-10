@@ -1,5 +1,6 @@
 mod fittings;
 mod straight;
+mod sweep;
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -73,7 +74,9 @@ impl Guest for Plugin {
             }),
             "list-presets" => decode("presets", PRESETS)?,
             "validate-straight" => straight::validate(params)?,
+            "validate-sweep" => sweep::validate(params)?,
             "generate-straight" => straight::rails(params)?,
+            "generate-sweep" => sweep::generate(params)?,
             "generate-locking-slider" => straight::slider(params)?,
             "validate" => {
                 let design = parse_design(params)?;

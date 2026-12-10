@@ -1,0 +1,14 @@
+{
+  "entry": "generate-sweep",
+  "params": {
+    "path_kind": "coil",
+    "radius_mm": 36,
+    "sweep_deg": 100,
+    "layout": "flat",
+    "print_chamfer_mm": 0
+  },
+  "expect": {
+    "reply": {"result": {"plan": {"path_kind": "coil", "layout": "flat"}}},
+    "model": {"body_count": 3}
+  }
+}
