@@ -41,4 +41,10 @@ MakerWorldで配布されている形状を使う場合は、**Y-Zipper Original
 3. **Parts** で `strips` を選びます。**Strip length (mm)** が空欄なら元の224.18 mmです。長さを指定すると元の3.92 mm周期に合わせて調整され、95 mmの指定では94.82 mmのストリップが3本できます。
 4. 同じコマンドで `slider` を選ぶと、分離部・収束部・ロック部品が一式で生成されます。生成した設計は `.sc` で保存でき、印刷には3MFで書き出せます。[MCPと印刷の操作ガイド](docs/original.ja.md)
 
-[ビルドと検証の手順](docs/original.ja.md#ビルドと出典) · [English](README.md)
+[ビルドと検証の手順](docs/original.ja.md#ビルドと出典)
+
+## ライセンス
+
+このフォークで追加したSolidCraft向けの実装とドキュメントは、寄稿者が権利を持つ範囲でMITライセンスです。上流のGrasshopper定義と画像4枚には上流のMIT表記が適用されます。MakerWorldのモデルとその改変物には、作者が指定した条件が適用されます。[MITライセンス](LICENSE) · [ライセンスと出典](docs/license-notes.md)
+
+[English](README.md)

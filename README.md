@@ -45,4 +45,8 @@ Use **Y-Zipper Original for SolidCraft** with jiaji3DP's original 3MF to generat
 
 Use Rust 1.94.1 with the `wasm32-unknown-unknown` target, wasm-tools 1.264.0, PowerShell 7 and SolidCraft CLI 0.58.0. Run `pwsh -File scripts/build-original.ps1` to build the plugin ZIP. Pass `-Source3mf` with the author's file to also test generation and reopening in SolidCraft. [Build and verification guide (Japanese)](docs/original.ja.md#ビルドと出典)
 
+## License
+
+The SolidCraft implementation and documentation added by this fork are available under the MIT License to the extent the contributors hold rights in their work. The upstream Grasshopper definition and four PNGs retain their upstream MIT notice. The MakerWorld model and its adaptations follow the model's own terms. [MIT License](LICENSE) · [License and sources](docs/license-notes.md)
+
 [日本語](README.ja.md)
