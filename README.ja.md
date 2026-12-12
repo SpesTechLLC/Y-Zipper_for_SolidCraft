@@ -32,19 +32,8 @@ Rust 1.94.1（`wasm32-unknown-unknown`）、wasm-tools 1.264.0、PowerShell 7、
 node scripts/verify-mcp.mjs dist/y-zipper-direct-0.5.0.zip --direct dist/sweep-preview
 ```
 
-## 作者版3MFから生成する
-
-MakerWorldで配布されている形状を使う場合は、**Y-Zipper Original for SolidCraft** とjiaji3DPの作者版3MFを使います。 [元モデル](https://makerworld.com/models/2658782#profileId-2940552) · [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
-
-1. GitHub Actionsで `main` の成功した実行を開き、成果物 `y-zipper-review` から `y-zipper-original-0.3.0.zip` を取り出します。SolidCraft 0.58.0の［環境設定 → プラグイン］でZIPをインストールします。[GitHub Actionsのビルド](https://github.com/SpesTechLLC/Y-Zipper_for_SolidCraft/actions/workflows/plugin.yml?query=branch%3Amain)
-2. jiaji3DPの作者版3MFをダウンロードします。［プラグイン］の **Generate from Original Y-Zipper** を実行し、その3MFを選びます。[MakerWorldの作者版3MF](https://makerworld.com/models/2658782#profileId-2940552)
-3. **Parts** で `strips` を選びます。**Strip length (mm)** が空欄なら元の224.18 mmです。長さを指定すると元の3.92 mm周期に合わせて調整され、95 mmの指定では94.82 mmのストリップが3本できます。
-4. 同じコマンドで `slider` を選ぶと、分離部・収束部・ロック部品が一式で生成されます。生成した設計は `.sc` で保存でき、印刷には3MFで書き出せます。[MCPと印刷の操作ガイド](docs/original.ja.md)
-
-[ビルドと検証の手順](docs/original.ja.md#ビルドと出典)
-
 ## ライセンス
 
-このフォークで追加したSolidCraft向けの実装とドキュメントは、寄稿者が権利を持つ範囲でMITライセンスです。上流のGrasshopper定義と画像4枚には上流のMIT表記が適用されます。MakerWorldのモデルとその改変物には、作者が指定した条件が適用されます。[MITライセンス](LICENSE) · [ライセンスと出典](docs/license-notes.md)
+合同会社SpesTechが著作権を持つSolidCraft向けの実装とドキュメントは、MITライセンスで公開しています。上流のGrasshopper定義と画像4枚には上流のMIT表記が適用されます。[MITライセンス](LICENSE) · [ライセンスと出典](docs/license-notes.md)
 
 [English](README.md)

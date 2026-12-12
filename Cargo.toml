@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/yzipper-core", "crates/yzipper-solidcraft", "crates/yzipper-reference"]
+members = ["crates/yzipper-core", "crates/yzipper-solidcraft"]
 default-members = ["crates/yzipper-core", "crates/yzipper-solidcraft"]
 resolver = "2"
 

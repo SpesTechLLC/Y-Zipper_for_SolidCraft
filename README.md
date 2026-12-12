@@ -32,21 +32,8 @@ Use Rust 1.94.1 with the `wasm32-unknown-unknown` target, wasm-tools 1.264.0, Po
 node scripts/verify-mcp.mjs dist/y-zipper-direct-0.5.0.zip --direct dist/sweep-preview
 ```
 
-## Generate from the author's 3MF
-
-Use **Y-Zipper Original for SolidCraft** with jiaji3DP's original 3MF to generate the geometry released on MakerWorld. [Source model](https://makerworld.com/models/2658782#profileId-2940552) · [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
-
-1. Open a successful GitHub Actions run for `main`, download the `y-zipper-review` artifact and extract `y-zipper-original-0.3.0.zip`. In SolidCraft 0.58.0, install it under **Preferences → Plugins → Install plugin…**. [GitHub Actions builds](https://github.com/SpesTechLLC/Y-Zipper_for_SolidCraft/actions/workflows/plugin.yml?query=branch%3Amain)
-2. Download jiaji3DP's 3MF using the designer's print profile. Open **Plugins → Generate from Original Y-Zipper** and select the 3MF. [MakerWorld designer profile](https://makerworld.com/models/2658782#profileId-2940552)
-3. Choose `strips` in **Parts**. Leave **Strip length (mm)** blank for the original 224.18 mm, or enter a length. SolidCraft reports the nearest length on the original 3.92 mm pitch. An input of 95 mm produces three 94.82 mm strips.
-4. Run the same command with `slider` selected to generate the separator and converger together with their locks. Save each generated design as `.sc`, or export it as 3MF for printing. [MCP and print instructions (Japanese)](docs/original.ja.md)
-
-## Build the importer
-
-Use Rust 1.94.1 with the `wasm32-unknown-unknown` target, wasm-tools 1.264.0, PowerShell 7 and SolidCraft CLI 0.58.0. Run `pwsh -File scripts/build-original.ps1` to build the plugin ZIP. Pass `-Source3mf` with the author's file to also test generation and reopening in SolidCraft. [Build and verification guide (Japanese)](docs/original.ja.md#ビルドと出典)
-
 ## License
 
-The SolidCraft implementation and documentation added by this fork are available under the MIT License to the extent the contributors hold rights in their work. The upstream Grasshopper definition and four PNGs retain their upstream MIT notice. The MakerWorld model and its adaptations follow the model's own terms. [MIT License](LICENSE) · [License and sources](docs/license-notes.md)
+SpesTech LLC releases its SolidCraft implementation and documentation under the MIT License. The upstream Grasshopper definition and four PNGs retain their upstream MIT notice. [MIT License](LICENSE) · [License and sources](docs/license-notes.md)
 
 [日本語](README.ja.md)

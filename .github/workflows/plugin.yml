@@ -63,10 +63,11 @@ jobs:
           YZIPPER_TEST_TMP: ${{ runner.temp }}
         run: |
           ./scripts/build.ps1
-          ./scripts/build-original.ps1
       - name: Upload review package
         uses: actions/upload-artifact@v4
         with:
           name: y-zipper-review
-          path: dist/y-zipper-*.zip
+          path: |
+            dist/y-zipper-[0-9]*.zip
+            dist/y-zipper-direct-*.zip
           if-no-files-found: error
