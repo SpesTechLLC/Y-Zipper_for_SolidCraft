@@ -6,7 +6,7 @@
 
 ## Generate directly in SolidCraft
 
-1. Open a successful GitHub Actions run for this branch, download the `y-zipper-review` artifact, and extract `y-zipper-direct-0.4.2.zip`. Install the ZIP in SolidCraft 0.58.0 under **Preferences → Plugins → Install plugin…**. [GitHub Actions builds](https://github.com/SpesTechLLC/y-zipper-design-tool/actions/workflows/plugin.yml?query=branch%3Asolidcraft%2Fupstream-geometry)
+1. Open a successful GitHub Actions run for `main`, download the `y-zipper-review` artifact, and extract `y-zipper-direct-0.5.0.zip`. Install the ZIP in SolidCraft 0.58.0 under **Preferences → Plugins → Install plugin…**. [GitHub Actions builds](https://github.com/SpesTechLLC/Y-Zipper_for_SolidCraft/actions/workflows/plugin.yml?query=branch%3Amain)
 2. Open **Plugins → Generate straight rails**. The default makes three 63.58 mm rails with eight teeth each. Choose `flat` for printing or `closed` to see the assembled rod.
 3. In a new design, run **Generate locking slider** to make the converger and separator in print orientation. **Running clearance** controls the gap at the guides and rotary lock. It defaults to 0.38 mm.
 4. Use **Print chamfer** to adjust the bed-side edges of the teeth, the slider flange undersides, and the converger inlet. The default is 0.30 mm. Choose 0 to 0.50 mm in 0.01 mm increments. Enter 0 to omit the chamfer.
@@ -36,7 +36,7 @@ node scripts/verify-mcp.mjs dist/y-zipper-direct-0.5.0.zip --direct dist/sweep-p
 
 Use **Y-Zipper Original for SolidCraft** with jiaji3DP's original 3MF to generate the geometry released on MakerWorld. [Source model](https://makerworld.com/models/2658782#profileId-2940552) · [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 
-1. Open a successful GitHub Actions run for this branch, download the `y-zipper-review` artifact and extract `y-zipper-original-0.3.0.zip`. In SolidCraft 0.58.0, install it under **Preferences → Plugins → Install plugin…**. [GitHub Actions builds](https://github.com/SpesTechLLC/y-zipper-design-tool/actions/workflows/plugin.yml?query=branch%3Asolidcraft%2Fupstream-geometry)
+1. Open a successful GitHub Actions run for `main`, download the `y-zipper-review` artifact and extract `y-zipper-original-0.3.0.zip`. In SolidCraft 0.58.0, install it under **Preferences → Plugins → Install plugin…**. [GitHub Actions builds](https://github.com/SpesTechLLC/Y-Zipper_for_SolidCraft/actions/workflows/plugin.yml?query=branch%3Amain)
 2. Download jiaji3DP's 3MF using the designer's print profile. Open **Plugins → Generate from Original Y-Zipper** and select the 3MF. [MakerWorld designer profile](https://makerworld.com/models/2658782#profileId-2940552)
 3. Choose `strips` in **Parts**. Leave **Strip length (mm)** blank for the original 224.18 mm, or enter a length. SolidCraft reports the nearest length on the original 3.92 mm pitch. An input of 95 mm produces three 94.82 mm strips.
 4. Run the same command with `slider` selected to generate the separator and converger together with their locks. Save each generated design as `.sc`, or export it as 3MF for printing. [MCP and print instructions (Japanese)](docs/original.ja.md)

@@ -9,7 +9,7 @@
     "design@0.1"
   ],
   "updates": {
-    "github": "SpesTechLLC/y-zipper-design-tool"
+    "github": "SpesTechLLC/Y-Zipper_for_SolidCraft"
   },
   "runtime": {
     "module": "y-zipper.wasm",
